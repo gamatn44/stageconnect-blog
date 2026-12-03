@@ -18,9 +18,9 @@ const routes = [
   { prefix: "/api/candidatures", service: "candidatures-service", rewrite: "/candidatures" },
   { prefix: "/api/cvs", service: "candidatures-service", rewrite: "/cvs" },
 
-  // Offres (Nour)
-  { prefix: "/api/documents", service: "offres-service", rewrite: "/docu/documents" },
-  { prefix: "/api/evolutions", service: "offres-service", rewrite: "/evol/evolutions" },
+  // Documents et evolutions (Mahad)
+  { prefix: "/api/documents", service: "documents-service", rewrite: "/docu/documents" },
+  { prefix: "/api/evolutions", service: "documents-service", rewrite: "/evol/evolutions" },
 
   // Matching (Shaima)
   { prefix: "/api/matchings", service: "matching-recommendation-service", rewrite: "/api/matchings" },
