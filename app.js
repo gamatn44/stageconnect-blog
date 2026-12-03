@@ -1,4 +1,4 @@
-require("dotenv").config(); // lit le fichier .env
+﻿require("dotenv").config(); // lit le fichier .env
 
 var createError = require("http-errors");
 var express = require("express");
@@ -7,8 +7,9 @@ var cookieParser = require("cookie-parser");
 var logger = require("morgan");
 var http = require("http");
 const mongo = require("mongoose");
-const swaggerUi = require("swagger-ui-express"); // ← AJOUTÉ
-const documentation = require("./documentation/openapi.json"); // ← AJOUTÉ
+const swaggerUi = require("swagger-ui-express");
+const documentation = require("./documentation/openapi.json");
+const { register } = require("./config/consul");
 
 const dbconnect = require("./config/dbconnection.json");
 
@@ -18,6 +19,7 @@ mongo
   .catch((err) => console.log(err));
 
 var indexRouter = require("./routes/index");
+var healthRouter = require("./routes/health");
 var blogRouter = require("./routes/blog");
 var commentaireRouter = require("./routes/commentaire");
 var statsRouter = require("./routes/stats");
@@ -36,8 +38,9 @@ app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "twig");
 
 // documentation Swagger : http://localhost:3002/api-docs
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(documentation)); // ← AJOUTÉ
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(documentation));
 
+app.use("/", healthRouter); // route /health pour Consul
 app.use("/", indexRouter);
 app.use("/blog", blogRouter);
 app.use("/commentaire", commentaireRouter);
@@ -57,6 +60,13 @@ app.use(function (err, req, res, next) {
 
 const port = process.env.PORT || 3002;
 const server = http.createServer(app);
-server.listen(port, () => console.log("service blog en mode run sur le port " + port));
+server.listen(port, async () => {
+  console.log("service blog en mode run sur le port " + port);
+  try {
+    await register("blog-service", port); // inscription dans Consul
+  } catch (err) {
+    console.log("[Consul] enregistrement impossible : " + err.message);
+  }
+});
 
 module.exports = app;
