@@ -22,6 +22,10 @@ const routes = [
   { prefix: "/api/documents", service: "documents-service", rewrite: "/docu/documents" },
   { prefix: "/api/evolutions", service: "documents-service", rewrite: "/evol/evolutions" },
 
+  // Offres (Nour)
+  { prefix: "/api/offres", service: "offres-service", rewrite: "/api/offres" },
+  { prefix: "/api/domaines", service: "offres-service", rewrite: "/api/domaines" },
+
   // Matching (Shaima)
   { prefix: "/api/matchings", service: "matching-recommendation-service", rewrite: "/api/matchings" },
   { prefix: "/api/recommendations", service: "matching-recommendation-service", rewrite: "/api/recommendations" },
@@ -44,3 +48,4 @@ routes.forEach(({ prefix, service, rewrite }) => {
 });
 
 module.exports = router;
+
