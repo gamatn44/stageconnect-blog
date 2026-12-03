@@ -8,7 +8,7 @@ var logger = require("morgan");
 var http = require("http");
 const mongo = require("mongoose");
 const swaggerUi = require("swagger-ui-express");
-const documentation = require("./documentation/openapi.json");
+const documentation = require("./config/openapi.json");
 const { register } = require("./config/consul");
 
 const dbconnect = require("./config/dbconnection.json");

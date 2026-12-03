@@ -1,6 +1,5 @@
 const Commentaire = require("../models/commentaire");
 const Blog = require("../models/blog");
-const { traduireTexte, languesAutorisees } = require("../utils/traduction");
 
 // CREATE : on vérifie d'abord que le blog existe
 async function addcommentaire(req, res) {
@@ -71,23 +70,6 @@ async function deletecommentaire(req, res) {
     res.status(400).json({ message: err.message });
   }
 }
-// TRADUCTION : traduit un commentaire
-async function traduirecommentaire(req, res) {
-  try {
-    const langue = (req.query.langue || "en").toLowerCase();
-    if (!languesAutorisees.includes(langue)) {
-      return res.status(400).json({ message: "langue non disponible", languesAutorisees });
-    }
-    const commentaire = await Commentaire.findById(req.params.id);
-    if (!commentaire) return res.status(404).json({ message: "commentaire introuvable" });
-
-    const traduction = await traduireTexte(commentaire.contenu, langue);
-    res.status(200).json({ _id: commentaire._id, langue, original: commentaire.contenu, traduction });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-}
-
 module.exports = {
   addcommentaire,
   showallcommentaire,
@@ -95,5 +77,4 @@ module.exports = {
   showcommentairesbyblog,
   updatecommentaire,
   deletecommentaire,
-  traduirecommentaire,
 };

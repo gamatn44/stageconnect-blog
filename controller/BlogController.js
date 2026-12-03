@@ -1,7 +1,6 @@
 const Blog = require("../models/blog");
 const Commentaire = require("../models/commentaire");
-const Question = require("../models/question"); // ← AJOUTÉ
-const { traduireTexte, languesAutorisees } = require("../utils/traduction");
+const Question = require("../models/question");
 
 // CREATE
 async function addblog(req, res) {
@@ -55,8 +54,8 @@ async function deleteblog(req, res) {
     const blog = await Blog.findByIdAndDelete(req.params.id);
     if (!blog) return res.status(404).json({ message: "blog introuvable" });
     await Commentaire.deleteMany({ blog: req.params.id });
-    await Question.deleteMany({ blog: req.params.id }); // ← AJOUTÉ
-    res.status(200).json({ message: "blog, commentaires et questions supprimés" }); // ← MODIFIÉ
+    await Question.deleteMany({ blog: req.params.id });
+    res.status(200).json({ message: "blog, commentaires et questions supprimés" });
   } catch (err) {
     res.status(400).json({ message: err.message });
   }
@@ -110,30 +109,4 @@ async function searchblog(req, res) {
   }
 }
 
-// TRADUCTION : traduit le titre et le contenu d'un blog
-async function traduireblog(req, res) {
-  try {
-    const langue = (req.query.langue || "en").toLowerCase();
-    if (!languesAutorisees.includes(langue)) {
-      return res.status(400).json({ message: "langue non disponible", languesAutorisees });
-    }
-    const blog = await Blog.findById(req.params.id);
-    if (!blog) return res.status(404).json({ message: "blog introuvable" });
-
-    const [titre, contenu] = await Promise.all([
-      traduireTexte(blog.titre, langue),
-      traduireTexte(blog.contenu, langue),
-    ]);
-
-    res.status(200).json({
-      _id: blog._id,
-      langue,
-      original: { titre: blog.titre, contenu: blog.contenu },
-      traduction: { titre, contenu },
-    });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-}
-
-module.exports = { addblog, showallblog, showblog, updateblog, deleteblog, likeblog, searchblog, traduireblog };
+module.exports = { addblog, showallblog, showblog, updateblog, deleteblog, likeblog, searchblog };
