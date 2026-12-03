@@ -19,8 +19,8 @@ const routes = [
   { prefix: "/api/cvs", service: "candidatures-service", rewrite: "/cvs" },
 
   // Documents et evolutions (Mahad)
-  { prefix: "/api/documents", service: "documents-service", rewrite: "/docu/documents" },
-  { prefix: "/api/evolutions", service: "documents-service", rewrite: "/evol/evolutions" },
+  { prefix: "/api/documents", service: "document", rewrite: "/docu/documents" },
+  { prefix: "/api/evolutions", service: "evolution", rewrite: "/evol/evolutions" },
 
   // Offres (Nour)
   { prefix: "/api/offres", service: "offres-service", rewrite: "/api/offres" },
@@ -48,4 +48,5 @@ routes.forEach(({ prefix, service, rewrite }) => {
 });
 
 module.exports = router;
+
 
