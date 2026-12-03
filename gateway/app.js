@@ -2,7 +2,7 @@ const express = require('express');
 const proxyRouter = require('./routes/proxy');
 const { registerGateway, deregisterGateway } = require('./config/consul');
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3005;
 const app = express();
 
 app.get('/health', (req, res) => {

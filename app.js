@@ -84,7 +84,7 @@ const startServer = async () => {
   await mongoose.connect(mongoUri);
   console.log("Base de données connectée.");
 
-  const port = process.env.PORT || 3000;
+  const port = process.env.PORT || 3005;
   const server = app.listen(port, async () => {
     console.log(`Serveur démarré sur le port ${port}`);
 
