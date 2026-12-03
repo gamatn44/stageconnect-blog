@@ -7,6 +7,7 @@ const swaggerUi = require("swagger-ui-express");
 require("dotenv").config();
 
 const dbConnection = require("./config/dbconnection.json");
+const consulService = require("./services/consul.service");
 const app = express();
 
 app.set("views", path.join(__dirname, "views"));
@@ -33,6 +34,17 @@ const evolutionRoutes = require("./routes/evolution");
 app.use("/docu/documents", documentRoutes);
 app.use("/evol/evolutions", evolutionRoutes);
 
+app.get("/health", (req, res) => {
+  res.status(200).json({ statut: "ok" });
+});
+
+app.get("/health/documents", (req, res) => {
+  res.status(200).json({ service: "document", statut: "ok" });
+});
+
+app.get("/health/evolutions", (req, res) => {
+  res.status(200).json({ service: "evolution", statut: "ok" });
+});
 
 app.get("/", (req, res) => {
   res.render("index");
@@ -73,9 +85,34 @@ const startServer = async () => {
   console.log("Base de données connectée.");
 
   const port = process.env.PORT || 3000;
-  return app.listen(port, () => {
+  const server = app.listen(port, async () => {
     console.log(`Serveur démarré sur le port ${port}`);
+
+    if (process.env.CONSUL_ENABLED !== "false") {
+      try {
+        await consulService.registerServices(Number(port));
+        console.log("Services document et evolution enregistrés auprès de Consul.");
+      } catch (err) {
+        console.warn(`Consul inaccessible : ${err.message}`);
+      }
+    }
   });
+
+  const stopServer = async () => {
+    if (process.env.CONSUL_ENABLED !== "false") {
+      try {
+        await consulService.deregisterServices(Number(port));
+      } catch (err) {
+        console.warn(`Impossible de supprimer le service de Consul : ${err.message}`);
+      }
+    }
+    server.close();
+  };
+
+  process.once("SIGINT", stopServer);
+  process.once("SIGTERM", stopServer);
+
+  return server;
 };
 
 if (require.main === module) {

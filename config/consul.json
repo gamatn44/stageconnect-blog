@@ -1,0 +1,19 @@
+{
+  "host": "127.0.0.1",
+  "port": 8500,
+  "serviceName": "stageconnect-blog",
+  "services": [
+    {
+      "name": "document",
+      "prefix": "/docu/documents",
+      "health": "/health/documents"
+    },
+    {
+      "name": "evolution",
+      "prefix": "/evol/evolutions",
+      "health": "/health/evolutions"
+    }
+  ],
+  "serviceAddress": "127.0.0.1",
+  "healthCheckInterval": "10s"
+}
