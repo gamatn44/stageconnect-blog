@@ -14,7 +14,7 @@ const { register } = require("./config/consul");
 const dbconnect = require("./config/dbconnection.json");
 
 mongo
-  .connect(dbconnect.url)
+  .connect(process.env.MONGO_URI || dbconnect.url)
   .then(() => console.log("database connected!!"))
   .catch((err) => console.log(err));
 
@@ -60,7 +60,7 @@ app.use(function (err, req, res, next) {
 
 const port = process.env.PORT || 3002;
 const server = http.createServer(app);
-server.listen(port, async () => {
+server.listen(port, "0.0.0.0", async () => {
   console.log("service blog en mode run sur le port " + port);
   try {
     await register("blog-service", port); // inscription dans Consul
@@ -70,3 +70,4 @@ server.listen(port, async () => {
 });
 
 module.exports = app;
+
