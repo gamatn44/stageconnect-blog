@@ -9,16 +9,20 @@ const consul = new Consul({
 // inscrit le service dans Consul avec un controle de sante sur /health
 async function register(name, port) {
   const address = process.env.SERVICE_ADDRESS || "127.0.0.1";
-  const id = ${name}-${os.hostname()}-${port};
+  const id = name + "-" + os.hostname() + "-" + port;
   await consul.agent.service.register({
-    id, name, address, port: Number(port),
+    id: id,
+    name: name,
+    address: address,
+    port: Number(port),
     check: {
-      http: http://${address}:${port}/health,
-      interval: "10s", timeout: "5s",
+      http: "http://" + address + ":" + port + "/health",
+      interval: "10s",
+      timeout: "5s",
       deregistercriticalserviceafter: "1m",
     },
   });
-  console.log([Consul] ${id} enregistre);
+  console.log("[Consul] " + id + " enregistre");
 
   // a l'arret (Ctrl+C), on se desinscrit de Consul
   const stop = async () => {
