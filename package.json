@@ -8,6 +8,7 @@
     "dev": "nodemon app.js"
   },
   "dependencies": {
+    "consul": "^2.0.1",
     "express": "~4.16.1",
     "mongoose": "^9.11.2",
     "morgan": "~1.9.1",

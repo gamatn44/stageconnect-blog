@@ -1,8 +1,9 @@
-var express = require("express");
+﻿var express = require("express");
 var path = require("path");
 var logger = require("morgan");
 var http = require("http");
 const mongo = require("mongoose");
+const { register } = require("./config/consul");
 
 const config = require("./config/dbconnection.json");
 
@@ -16,6 +17,7 @@ mongo
 
 var candidatureRouter = require("./routes/candidatures");
 var cvRouter = require("./routes/cvs");
+var healthRouter = require("./routes/health");
 
 var app = express();
 app.use(logger("dev"));
@@ -29,6 +31,7 @@ app.get("/", function (req, res) {
   res.json({ service: "candidatures", status: "UP" });
 });
 
+app.use("/", healthRouter); // route /health pour Consul
 app.use("/candidatures", candidatureRouter);
 app.use("/cvs", cvRouter);
 
@@ -45,8 +48,13 @@ app.use(function (err, req, res, next) {
 
 const port = process.env.PORT || config.port;
 const server = http.createServer(app);
-server.listen(port, () =>
-  console.log("service candidatures en mode run sur le port " + port),
-);
+server.listen(port, async () => {
+  console.log("service candidatures en mode run sur le port " + port);
+  try {
+    await register("candidatures-service", port); // inscription dans Consul
+  } catch (err) {
+    console.log("[Consul] enregistrement impossible : " + err.message);
+  }
+});
 
 module.exports = app;
