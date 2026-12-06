@@ -8,22 +8,22 @@ CRUD des **offres** et des **domaines**, recherche / filtres / tri / pagination,
 cp .env.example .env     # JWT_SECRET = même valeur que le service Auth
 npm install
 npm run seed             # domaines par défaut
-npm run dev              # http://localhost:3002/api-docs
+npm start                 # http://localhost:3002/api-docs  (npm run dev avec nodemon)
 npm test
 ```
 
 ## Architecture
 ```
-src/
-  config/       env, MongoDB, RabbitMQ (reconnexion + tampon), Consul
-  models/       Offre, Domaine
-  routes/       offre, domaine, internal (service-à-service)
-  controllers/  HTTP uniquement
-  services/     offre, domaine, stats, duplicate, cloture, import
-  providers/    remotive, arbeitnow, linkedin (stub)
-  jobs/         crons (clôture, doublons, import)
-  events/       publisher RabbitMQ (exchange topic `stageconnect.events`)
-  middlewares/  auth (JWT/RBAC), validate (Joi), error
+offres-service/
+├── app.js          point d'entrée : Express, routes, démarrage, enregistrement Consul
+├── config/         env, db (MongoDB), rabbit + publisher (événements), consul,
+│                   swagger (documentation), jobs (crons), seed (domaines par défaut)
+├── controller/     controllers HTTP + logique métier (offre, domaine, stats, duplicate,
+│                   cloture, import), providers externes (remotive, arbeitnow, linkedin),
+│                   utilitaires (similarity, query, ApiError)
+├── models/         Offre, Domaine (Mongoose) + validateurs Joi
+├── routes/         offre, domaine, internal + middlewares (auth JWT/RBAC, validate, error)
+├── package.json  package-lock.json  Dockerfile  .dockerignore
 ```
 
 ## Endpoints (tous derrière la Gateway : `/api/offres/**`, `/api/domaines/**`)
