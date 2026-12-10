@@ -37,33 +37,39 @@ app.get('/health', (req, res) => {
 });
 
 // Enregistrement automatique dans Consul
+const PORT = Number(process.env.PORT) || 3004;
 const SERVICE_NAME = 'matching-recommendation-service';
-const SERVICE_ID = 'matching-recommendation-3004';
-const SERVICE_PORT = 3004;
+const SERVICE_ID = `matching-recommendation-${PORT}`;
 
 consul.agent.service.register({
   id: SERVICE_ID,
   name: SERVICE_NAME,
   address: '127.0.0.1',
-  port: SERVICE_PORT,
+  port: PORT,
   check: {
-    http: `http://127.0.0.1:${SERVICE_PORT}/health`,
+    http: `http://127.0.0.1:${PORT}/health`,
     interval: '10s',
     timeout: '5s'
   }
-}, (err) => {
-  if (err) console.error('Erreur Consul:', err);
-  else console.log(`[Consul] ${SERVICE_NAME} enregistré sur le port ${SERVICE_PORT}`);
-});
+})
+  .then(() => {
+    console.log(`[Consul] ${SERVICE_NAME} enregistré sur le port ${PORT}`);
+  })
+  .catch((err) => {
+    console.error('Erreur Consul:', err.message);
+  });
 
 // Désenregistrement propre à l'arrêt (Ctrl+C)
-process.on('SIGINT', () => {
-  consul.agent.service.deregister(SERVICE_ID, () => {
-    process.exit();
-  });
+process.on('SIGINT', async () => {
+  try {
+    await consul.agent.service.deregister(SERVICE_ID);
+  } catch (err) {
+    console.error('Erreur désenregistrement Consul:', err.message);
+  } finally {
+    process.exit(0);
+  }
 });
 
-const PORT = process.env.PORT || 3004;
 app.listen(PORT, () => {
   console.log(`Serveur démarré sur http://localhost:${PORT}`);
 });
